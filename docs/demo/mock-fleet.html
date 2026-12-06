@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnet Lighthouse — mock-fleet</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #070b14; color: #e2e8f0;
+         font: 15px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  a { color: #7dd3fc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #bae6fd; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  header.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+                 border-bottom: 1px solid #1e293b; padding-bottom: 24px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; color: #94a3b8; font-size: 13px; }
+  .meta { text-align: right; color: #94a3b8; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+  .stat { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; }
+  .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+  .stat span { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .panel { background: #0b1220; border: 1px solid #1e293b; border-radius: 16px; padding: 20px; margin: 24px 0; }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; }
+  .card { background: #0b1220; border: 1px solid #1e293b; border-radius: 16px; padding: 20px; margin: 16px 0; }
+  .card-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .muted { color: #94a3b8; font-size: 13px; margin: 4px 0; }
+  .grade { font-weight: 700; font-size: 14px; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .bars { margin: 16px 0 8px; display: grid; gap: 6px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 10px; font-size: 12px; color: #94a3b8; }
+  .bar-track { height: 7px; background: #111c2f; border-radius: 999px; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; border-radius: 999px; }
+  .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 24px; margin: 12px 0 4px; }
+  .kpi { display: block; font-size: 18px; font-weight: 600; }
+  .kpi-label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: #cbd5e1; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th { text-align: left; color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 10.5px;
+        letter-spacing: .08em; padding: 6px 8px; border-bottom: 1px solid #1e293b; }
+  td { padding: 6px 8px; border-bottom: 1px solid #111c2f; vertical-align: top; }
+  tr.fail td { background: #ef44440d; }
+  .pass .sev { opacity: .9; }
+  .detail { color: #94a3b8; word-break: break-word; }
+  .sev { text-transform: uppercase; font-size: 10px; letter-spacing: .06em; }
+  footer { margin-top: 40px; color: #64748b; font-size: 12px; border-top: 1px solid #1e293b; padding-top: 20px; }
+  .filters { display: flex; gap: 8px; margin: 8px 0 0; }
+  .filters button { background: #111c2f; color: #cbd5e1; border: 1px solid #1e293b; border-radius: 999px;
+                     padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .filters button.active { background: #1d4ed8; border-color: #1d4ed8; color: white; }
+  @media (max-width: 640px) { .card-head { flex-direction: column; } .meta { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2l2.4 5.2L20 9l-4 4.2.9 5.8-4.9-2.7-4.9 2.7L8 13.2 4 9l5.6-1.8L12 2z" fill="#38bdf8" opacity=".9"/>
+      </svg>
+      <div>
+        <h1>Subnet Lighthouse</h1>
+        <p>Reliability &amp; conformance of services published on Bittensor</p>
+      </div>
+    </div>
+    <div class="meta">
+      <div><strong>mock-fleet</strong> · block unknown</div>
+      <div>2026-12-06T15:35:23+00:00</div>
+      <div>lighthouse 0.1.0</div>
+    </div>
+  </header>
+
+  <section class="grid">
+    <div class="stat"><b>8</b><span>services</span></div>
+    <div class="stat"><b>64</b><span>mean score</span></div>
+    <div class="stat"><b>38%</b><span>grade A/B</span></div>
+    <div class="stat"><b>12</b><span>critical findings</span></div>
+    <div class="stat"><b>5</b><span>probed live</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Subnets</h2>
+    <table><thead><tr><th>netuid</th><th>services</th><th>A/B</th><th>C/D</th><th>F</th><th>median</th><th>needs attention</th></tr></thead>
+    <tbody><tr><td>999</td><td>8</td><td>3</td><td>1</td><td>4</td><td>65</td><td class='detail'>5GrwvaEF… (0), 5DAAnrj7… (55), 5FHneW46… (55)</td></tr></tbody></table>
+    
+  </section>
+
+  
+
+  <div class="filters">
+    <button class="active" data-filter="all">all</button>
+    <button data-filter="AB">A / B</button>
+    <button data-filter="CD">C / D</button>
+    <button data-filter="F">F</button>
+  </div>
+
+  
+<article class="card" data-grade="A">
+  <header class="card-head">
+    <div>
+      <h3>mock-healthy</h3>
+      <p class="muted">netuid 999 · <code>5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs</code></p>
+      <p class="muted"><a href="http://127.0.0.1:46027/services.json" rel="noopener noreferrer">http://127.0.0.1:46027/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#22c55e1a;color:#22c55e;border:1px solid #22c55e55">A · 100</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#38bdf8"></span></span><span class="bar-value">40/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#22c55e"></span></span><span class="bar-value">30/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#f59e0b"></span></span><span class="bar-value">20/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">100%</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">46 ms</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">9</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">0</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details >
+    <summary>Conformance checks (16 passed / 0 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:46027/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-healthy: 150 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5F74XGiv…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5F74XGiv… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:46027/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:46027/docs, http://127.0.0.1:46027/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">150 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:46027/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 5 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (9)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr class="pass"><td>v1-status</td><td>200</td><td>11 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>10 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>10 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>10 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>10 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>12 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>9 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>10 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>46 ms</td><td class="detail"></td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:46027/docs · pricing: http://127.0.0.1:46027/pricing.json · balance: http://127.0.0.1:46027/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="B">
+  <header class="card-head">
+    <div>
+      <h3>mock-slow</h3>
+      <p class="muted">netuid 999 · <code>5HEo565WAy4Dbq3Sv271SAi7syBSofyfhhwRNjFNSM2gP9M2</code></p>
+      <p class="muted"><a href="http://127.0.0.1:46255/services.json" rel="noopener noreferrer">http://127.0.0.1:46255/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#84cc161a;color:#84cc16;border:1px solid #84cc1655">B · 89</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#38bdf8"></span></span><span class="bar-value">40/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#22c55e"></span></span><span class="bar-value">30/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:43.9%;background:#f59e0b"></span></span><span class="bar-value">9/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">100%</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">1246 ms</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">9</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">0</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details >
+    <summary>Conformance checks (16 passed / 0 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:46255/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-slow: 147 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5HEo565W…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5HEo565W… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:46255/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:46255/docs, http://127.0.0.1:46255/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">147 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:46255/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 42 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (9)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr class="pass"><td>v1-status</td><td>200</td><td>1207 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>1209 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>1209 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>1209 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>1208 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>1208 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>1205 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>1202 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>1246 ms</td><td class="detail"></td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:46255/docs · pricing: http://127.0.0.1:46255/pricing.json · balance: http://127.0.0.1:46255/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="B">
+  <header class="card-head">
+    <div>
+      <h3>mock-auth-only</h3>
+      <p class="muted">netuid 999 · <code>5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y</code></p>
+      <p class="muted"><a href="http://127.0.0.1:39071/services.json" rel="noopener noreferrer">http://127.0.0.1:39071/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#84cc161a;color:#84cc16;border:1px solid #84cc1655">B · 85</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#38bdf8"></span></span><span class="bar-value">40/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#22c55e"></span></span><span class="bar-value">0/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#f59e0b"></span></span><span class="bar-value">0/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">0</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details >
+    <summary>Conformance checks (16 passed / 0 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:39071/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-auth-only: 152 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5FLSigC9…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5FLSigC9… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:39071/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">3 operation(s) require btauth/1 signing</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:39071/docs, http://127.0.0.1:39071/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">152 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:39071/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 4 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (0)</summary>
+    <p class="muted">no safely callable operation (all need inputs, signatures or a body)</p>
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr><td colspan="4" class="muted">no safely callable operation</td></tr></tbody></table>
+    <p class="muted">Signed operations, called without credentials:</p><table class="checks"><tbody><tr class="pass"><td>v1-status (unsigned)</td><td>401</td><td class="detail">rejected unsigned call</td></tr><tr class="pass"><td>v1-models (unsigned)</td><td>401</td><td class="detail">rejected unsigned call</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:39071/docs · pricing: http://127.0.0.1:39071/pricing.json · balance: http://127.0.0.1:39071/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="C">
+  <header class="card-head">
+    <div>
+      <h3>mock-flaky</h3>
+      <p class="muted">netuid 999 · <code>5DhaPqfFpVZQm8fWZ6cRkK6yWq9pQxv1oGmZ3nJc7bYtV2rL</code></p>
+      <p class="muted"><a href="http://127.0.0.1:35657/services.json" rel="noopener noreferrer">http://127.0.0.1:35657/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#eab3081a;color:#eab308;border:1px solid #eab30855">C · 76</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#38bdf8"></span></span><span class="bar-value">40/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:19.3%;background:#22c55e"></span></span><span class="bar-value">6/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#f59e0b"></span></span><span class="bar-value">20/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">56%</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">46 ms</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">9</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">0</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details >
+    <summary>Conformance checks (16 passed / 0 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:35657/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-flaky: 148 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5DhaPqfF…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5DhaPqfF… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:35657/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:35657/docs, http://127.0.0.1:35657/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">148 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:35657/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 5 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (9)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr class="pass"><td>v1-status</td><td>200</td><td>8 ms</td><td class="detail"></td></tr><tr class="fail"><td>v1-status</td><td>503</td><td>7 ms</td><td class="detail">HTTP 503</td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>7 ms</td><td class="detail"></td></tr><tr class="fail"><td>v1-models</td><td>503</td><td>7 ms</td><td class="detail">HTTP 503</td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>7 ms</td><td class="detail"></td></tr><tr class="fail"><td>v1-models</td><td>503</td><td>7 ms</td><td class="detail">HTTP 503</td></tr><tr class="fail"><td>v1-ping</td><td>503</td><td>47 ms</td><td class="detail">HTTP 503</td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>44 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>46 ms</td><td class="detail"></td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:35657/docs · pricing: http://127.0.0.1:35657/pricing.json · balance: http://127.0.0.1:35657/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="F">
+  <header class="card-head">
+    <div>
+      <h3>mock-no-publisher</h3>
+      <p class="muted">netuid 999 · <code>5DAAnrj7VHTznn2AWBemMuyBwZWs6FNFjdyVXUeYum3PTXFy</code></p>
+      <p class="muted"><a href="http://127.0.0.1:41071/services.json" rel="noopener noreferrer">http://127.0.0.1:41071/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#ef44441a;color:#ef4444;border:1px solid #ef444455">F · 55</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:75.0%;background:#38bdf8"></span></span><span class="bar-value">30/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#22c55e"></span></span><span class="bar-value">30/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#f59e0b"></span></span><span class="bar-value">20/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">100%</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">45 ms</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">9</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">2</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details open>
+    <summary>Conformance checks (14 passed / 2 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="fail"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">document has no `publishers` list</td></tr><tr class="fail"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">chain says 999:5DAAnrj7…, document lists none</td></tr><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:41071/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-no-publisher: 155 chars of description</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:41071/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:41071/docs, http://127.0.0.1:41071/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">155 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:41071/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 44 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (9)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr class="pass"><td>v1-status</td><td>200</td><td>6 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>8 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>7 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>8 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>8 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>8 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>42 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>43 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>45 ms</td><td class="detail"></td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:41071/docs · pricing: http://127.0.0.1:41071/pricing.json · balance: http://127.0.0.1:41071/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="F">
+  <header class="card-head">
+    <div>
+      <h3>mock-no-payment</h3>
+      <p class="muted">netuid 999 · <code>5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty</code></p>
+      <p class="muted"><a href="http://127.0.0.1:37555/services.json" rel="noopener noreferrer">http://127.0.0.1:37555/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#ef44441a;color:#ef4444;border:1px solid #ef444455">F · 55</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:85.0%;background:#38bdf8"></span></span><span class="bar-value">34/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#a78bfa"></span></span><span class="bar-value">10/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#22c55e"></span></span><span class="bar-value">30/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#f59e0b"></span></span><span class="bar-value">20/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">3</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">100%</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">45 ms</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">9</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">2</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details open>
+    <summary>Conformance checks (14 passed / 2 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="fail"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">no `payments` entry with type=gamma, signature=btauth/1 and balance</td></tr><tr class="fail"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">no balance URL declared</td></tr><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:37555/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-no-payment: 153 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5FHneW46…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5FHneW46… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">1 spec(s), versions: 3.1.0</td></tr><tr class="pass"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">3 operation(s)</td></tr><tr class="pass"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">3/3 named, 3/3 described</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:37555/docs, http://127.0.0.1:37555/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">153 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:37555/docs</td></tr><tr class="pass"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">3/3 operations summarised</td></tr><tr class="pass"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">3 operations</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (9)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr class="pass"><td>v1-status</td><td>200</td><td>5 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>5 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-status</td><td>200</td><td>5 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>45 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>43 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-models</td><td>200</td><td>42 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>2 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>42 ms</td><td class="detail"></td></tr><tr class="pass"><td>v1-ping</td><td>200</td><td>1 ms</td><td class="detail"></td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">v1-status, v1-models, v1-ping</p>
+    <p class="muted">docs: http://127.0.0.1:37555/docs · pricing: http://127.0.0.1:37555/pricing.json · balance: —</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="F">
+  <header class="card-head">
+    <div>
+      <h3>mock-bad-spec</h3>
+      <p class="muted">netuid 999 · <code>5HGjWAeFDfFCWPsjFQdVV2Msvz2XtMktvgocEZcCj68kUMaw</code></p>
+      <p class="muted"><a href="http://127.0.0.1:34929/services.json" rel="noopener noreferrer">http://127.0.0.1:34929/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#ef44441a;color:#ef4444;border:1px solid #ef444455">F · 55</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:76.9%;background:#38bdf8"></span></span><span class="bar-value">31/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:50.0%;background:#a78bfa"></span></span><span class="bar-value">5/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#22c55e"></span></span><span class="bar-value">0/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#f59e0b"></span></span><span class="bar-value">0/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">0</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">4</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details open>
+    <summary>Conformance checks (11 passed / 4 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="fail"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">OpenAPI spec at http://127.0.0.1:34929/missing-openapi.json returned HTTP 404</td></tr><tr class="fail"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">no operation could be extracted from the published specs</td></tr><tr class="fail"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">no operations</td></tr><tr class="fail"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">only 0 operation(s)</td></tr><tr class="pass"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">JSON document at http://127.0.0.1:34929/services.json</td></tr><tr class="pass"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">mock-bad-spec: 151 chars of description</td></tr><tr class="pass"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">999:5HGjWAeF…</td></tr><tr class="pass"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">publisher 999:5HGjWAeF… matches the chain</td></tr><tr class="pass"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">1 spec URL(s)</td></tr><tr class="pass"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">http://127.0.0.1:34929/gamma/balance</td></tr><tr class="pass"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">all operations are open or optional; no signature required</td></tr><tr class="pass"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">http://127.0.0.1:34929/docs, http://127.0.0.1:34929/pricing.json</td></tr><tr class="pass"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">151 characters</td></tr><tr class="pass"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">http://127.0.0.1:34929/docs</td></tr><tr class="pass"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">200 in 7 ms</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (0)</summary>
+    <p class="muted">no safely callable operation (all need inputs, signatures or a body)</p>
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr><td colspan="4" class="muted">no safely callable operation</td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">none</p>
+    <p class="muted">docs: http://127.0.0.1:34929/docs · pricing: http://127.0.0.1:34929/pricing.json · balance: http://127.0.0.1:34929/gamma/balance</p>
+  </details>
+</article>
+
+
+<article class="card" data-grade="F">
+  <header class="card-head">
+    <div>
+      <h3>mock-broken-doc</h3>
+      <p class="muted">netuid 999 · <code>5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY</code></p>
+      <p class="muted"><a href="http://127.0.0.1:41623/services.json" rel="noopener noreferrer">http://127.0.0.1:41623/services.json</a></p>
+    </div>
+    <span class="grade" style="background:#ef44441a;color:#ef4444;border:1px solid #ef444455">F · 0</span>
+  </header>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">conformance</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#38bdf8"></span></span><span class="bar-value">0/40</span></div>
+    <div class="bar-row"><span class="bar-label">developer XP</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#a78bfa"></span></span><span class="bar-value">0/10</span></div>
+    <div class="bar-row"><span class="bar-label">availability</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#22c55e"></span></span><span class="bar-value">0/30</span></div>
+    <div class="bar-row"><span class="bar-label">latency</span><span class="bar-track"><span class="bar-fill" style="width:0.0%;background:#f59e0b"></span></span><span class="bar-value">0/20</span></div>
+  </div>
+
+  <div class="kpis">
+    <div><span class="kpi">0</span><span class="kpi-label">operations</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">success</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">p95</span></div>
+    <div><span class="kpi">—</span><span class="kpi-label">samples</span></div>
+    <div><span class="kpi">16</span><span class="kpi-label">failed checks</span></div>
+  </div>
+
+  <details open>
+    <summary>Conformance checks (0 passed / 16 failed)</summary>
+    <table class="checks"><thead><tr><th>id</th><th>severity</th><th>check</th><th>evidence</th></tr></thead>
+    <tbody><tr class="fail"><td><code>DOC-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Document is reachable, HTTPS and a JSON object</td><td class="detail">DocumentError: service document at http://127.0.0.1:41623/services.json is not JSON (Expecting value: line 1 column 35 (char 34))</td></tr><tr class="fail"><td><code>DOC-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Document names the service and describes it</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-03</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>`publishers` is present and well formed</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-04</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>A publisher matches the on-chain netuid + hotkey</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-05</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Spec URLs are HTTPS and point at public hosts</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-06</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Every OpenAPI spec parses and declares a version</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-07</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>At least one callable operation is exposed</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DOC-08</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operations have stable ids and summaries</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>PAY-01</code></td><td><span class="sev" style="color:#ef4444">critical</span></td><td>Gamma payment is declared with btauth/1 and a balance URL</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>PAY-02</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>The Gamma balance endpoint answers JSON</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>SEC-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Operation auth is consistent with the declared schemes</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>HYG-01</code></td><td><span class="sev" style="color:#eab308">minor</span></td><td>Optional docs/pricing links are legal URLs</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DX-01</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Description is long enough to onboard a caller</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DX-02</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>A docs link is published</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DX-03</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>Most operations carry a human summary</td><td class="detail">not evaluated: document unavailable</td></tr><tr class="fail"><td><code>DX-04</code></td><td><span class="sev" style="color:#38bdf8">info</span></td><td>The service exposes at least three operations</td><td class="detail">not evaluated: document unavailable</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Safe probes (0)</summary>
+    
+    <table class="checks"><thead><tr><th>target</th><th>status</th><th>latency</th><th>error</th></tr></thead>
+    <tbody><tr><td colspan="4" class="muted">no safely callable operation</td></tr></tbody></table>
+    
+  </details>
+
+  <details>
+    <summary>Operations</summary>
+    <p class="muted">none</p>
+    <p class="muted">docs: — · pricing: — · balance: —</p>
+  </details>
+</article>
+
+
+  <footer>
+    <p><strong>Method.</strong> Every service is read from chain, its document and OpenAPI specs are
+    validated, and only GET operations that need no inputs and no signature are called — Lighthouse never
+    signs a request, never sends a body, and never spends Gamma credits. Scores: conformance 40,
+    developer experience 10, availability 30, latency 20 (renormalised to 100 when a service has no
+    safely callable operation).</p>
+    <p>Generated by <code>subnet-lighthouse 0.1.0</code>.</p>
+  </footer>
+</div>
+<script>
+const buttons = document.querySelectorAll('.filters button');
+buttons.forEach(button => button.addEventListener('click', () => {
+  buttons.forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  const filter = button.dataset.filter;
+  document.querySelectorAll('.card').forEach(card => {
+    const grade = card.dataset.grade;
+    const show = filter === 'all'
+      || (filter === 'AB' && ['A','B'].includes(grade))
+      || (filter === 'CD' && ['C','D'].includes(grade))
+      || (filter === 'F' && grade === 'F');
+    card.style.display = show ? '' : 'none';
+  });
+}));
+</script>
+</body>
+</html>
