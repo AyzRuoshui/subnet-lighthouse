@@ -17,9 +17,9 @@ contract breaks.
 | Item | URL |
 | --- | --- |
 | GitHub repository | https://github.com/AyzRuoshui/subnet-lighthouse |
-| Live HTML report (Finney, 23 services) | `docs/demo/finney-2026-12-06.html` in the repo |
-| Mock-fleet report (offline demo) | `docs/demo/mock-fleet.html` in the repo |
-| Demo video | see the HackQuest submission form |
+| Live HTML report (Finney, 23 services) | https://ayzruoshui.github.io/subnet-lighthouse/demo/finney-2026-12-06.html |
+| Mock-fleet report (offline demo) | https://ayzruoshui.github.io/subnet-lighthouse/demo/mock-fleet.html |
+| Demo video (87 s, 720p) | https://ayzruoshui.github.io/subnet-lighthouse/demo/demo.mp4 |
 | Written pitch / GTM | [`docs/PITCH.md`](PITCH.md) |
 | Design notes | [`docs/DESIGN.md`](DESIGN.md) |
 

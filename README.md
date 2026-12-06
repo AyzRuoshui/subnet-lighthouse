@@ -14,6 +14,8 @@ validates the document against the rules the official client enforces, calls the
 operations that can be called safely (unsigned GET, no inputs, no side effects),
 scores each service, and gates a pull request when the published contract breaks.
 
+[Live report](https://ayzruoshui.github.io/subnet-lighthouse/demo/finney-2026-12-06.html) · [Demo video, 87 s](https://ayzruoshui.github.io/subnet-lighthouse/demo/demo.mp4) · [Repository](https://github.com/AyzRuoshui/subnet-lighthouse)
+
 ```bash
 pip install subnet-lighthouse[chain]
 subnet-lighthouse scan --network finney

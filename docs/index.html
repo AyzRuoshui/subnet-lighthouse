@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet Lighthouse — reliability for Bittensor services</title>
+<style>
+  :root{--bg:#060a10;--panel:#0c1520;--line:#19293c;--text:#e7eef8;--muted:#8ba0b9;--cyan:#38bdf8;--green:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 600px at 20% -10%,#0d2236,#060a10 60%);color:var(--text);
+       font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+  main{max-width:880px;margin:0 auto;padding:72px 24px 56px}
+  .tag{font-size:12px;letter-spacing:2.4px;color:var(--cyan);font-weight:700;text-transform:uppercase}
+  h1{font-size:52px;line-height:1.1;margin:18px 0 14px;letter-spacing:-1.5px}
+  p.lead{font-size:19px;color:#c6d5e7;margin:0 0 10px}
+  p.sub{color:var(--muted);margin:0 0 36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:34px 0}
+  a.card{display:block;padding:20px 22px;background:linear-gradient(180deg,#0d1826,#0a121c);border:1px solid var(--line);
+         border-radius:12px;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+  a.card:hover{border-color:#2b5877;transform:translateY(-2px)}
+  a.card b{display:block;font-size:17px;margin-bottom:4px}
+  a.card span{color:var(--muted);font-size:13.5px}
+  pre{background:#08111b;border:1px solid #16324a;border-radius:10px;padding:18px 20px;overflow:auto;
+      font:13.5px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe6ff}
+  footer{margin-top:44px;color:#5f7692;font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+  .num{color:var(--green)}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">2026 Bittensor Global Hackathon · Track 2</div>
+  <h1>Subnet Lighthouse</h1>
+  <p class="lead">The missing reliability layer for Bittensor's on-chain service economy.</p>
+  <p class="sub">Discover every published service, audit its document and OpenAPI specs, probe what can be called safely, score it, and fail CI when the contract breaks.</p>
+
+  <div class="grid">
+    <a class="card" href="demo/finney-2026-12-06.html">
+      <b>Live report →</b>
+      <span>All <span class="num">23</span> Finney services at block 9,663,961. 6 grade F, 17 critical findings, evidence on every card.</span>
+    </a>
+    <a class="card" href="demo/demo.mp4">
+      <b>Demo video (87 s) →</b>
+      <span>One scan, the report, two failure modes, and a CI gate that exits 1.</span>
+    </a>
+    <a class="card" href="https://github.com/AyzRuoshui/subnet-lighthouse">
+      <b>GitHub repository →</b>
+      <span>36 tests, MIT, read-only by design. No wallet, no keys, no TAO.</span>
+    </a>
+  </div>
+
+  <pre>pip install -e ".[chain]"
+subnet-lighthouse scan --network finney --samples 2
+subnet-lighthouse gate snapshot.json --fail-on critical</pre>
+
+  <footer>Subnet Lighthouse · MIT · solo build during the hackathon window · December 2026</footer>
+</main>
+</body>
+</html>

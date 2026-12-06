@@ -7,6 +7,7 @@
 | `finney-2026-12-06.md` | Markdown summary |
 | `mock-fleet.html` | Offline report over the eight deterministic mock services |
 | `report-screenshot.png` | Screenshot used in the README |
+| `demo.mp4` | 87-second walkthrough: scan, report, failure modes, CI gate |
 
 Regenerate the live report with:
 
